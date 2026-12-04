@@ -15,8 +15,8 @@
 <meta name="apple-mobile-web-app-title" content="สวนทุเรียน">
 
 <!-- PWA Icons (Apple) -->
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 
 <!-- PWA Manifest -->
 <link rel="manifest" href="manifest.json">
@@ -42,7 +42,7 @@ body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--txt);min-
 /* HDR */
 .hdr{background:var(--surf);border-bottom:1.5px solid var(--bdr);position:sticky;top:0;z-index:200;box-shadow:var(--sh);}
 .hdr-in{max-width:1120px;margin:0 auto;padding:0 18px;height:54px;display:flex;align-items:center;gap:12px;}
-.logo{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#1a7c3e,#2da55e);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.logo{width:34px;height:34px;border-radius:9px;object-fit:cover;box-shadow:0 1px 4px rgba(10,60,30,.25);background:linear-gradient(135deg,#1a7c3e,#2da55e);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
 .logo-t{font-family:'Noto Serif Thai',serif;font-size:.95rem;font-weight:700;color:var(--txt);}
 .logo-s{font-size:.65rem;color:var(--txt3);margin-top:1px;}
 .hdr-r{margin-left:auto;display:flex;align-items:center;gap:9px;}
@@ -316,6 +316,17 @@ thead th{font-size:.7rem;letter-spacing:.02em;text-transform:none;}
 .sg-more[open]>summary::before{content:"▾ ";}
 .sg-t{font-size:.76rem;font-weight:700;color:var(--g);}
 .sg-c{font-size:.8rem;color:var(--txt2);line-height:1.6;}
+.inst-b{display:flex;align-items:center;gap:11px;background:var(--surf);border:1.5px solid var(--bdr2);border-radius:15px;padding:12px 13px;margin-bottom:14px;box-shadow:var(--sh);}
+.inst-b i{font-style:normal;font-size:1.6rem;}
+.inst-b b{display:block;font-size:.88rem;color:var(--txt);}
+.inst-b small{display:block;font-size:.74rem;color:var(--txt3);line-height:1.45;}
+.inst-b .btn{white-space:nowrap;padding:8px 13px;}
+.inst-x{background:none;border:0;color:var(--txt3);font-size:1.2rem;cursor:pointer;padding:2px 4px;margin-left:-4px;}
+.ist{counter-reset:st;margin:6px 0 4px;}
+.ist div{counter-increment:st;position:relative;padding:7px 0 7px 36px;font-size:.84rem;color:var(--txt2);line-height:1.55;border-bottom:1px dashed var(--bdr);}
+.ist div:last-child{border:0;}
+.ist div::before{content:counter(st);position:absolute;left:0;top:6px;width:25px;height:25px;border-radius:50%;background:var(--g);color:#fff;font-weight:700;font-size:.8rem;display:flex;align-items:center;justify-content:center;}
+.kbd{display:inline-block;border:1.5px solid var(--bdr2);border-radius:7px;padding:0 6px;font-weight:700;color:var(--txt);background:var(--surf2);}
 .bbar{display:none;}
 @media(max-width:820px){
   nav{display:none;}
@@ -335,7 +346,7 @@ thead th{font-size:.7rem;letter-spacing:.02em;text-transform:none;}
 <body>
 <header class="hdr">
   <div class="hdr-in">
-    <div class="logo">🌿</div>
+    <img class="logo" src="icon-192.png" alt="">
     <div><div class="logo-t">สวนทุเรียน</div><div class="logo-s">ระบบบริหารจัดการสวน · กรมวิชาการเกษตร</div></div>
     <div class="hdr-r"><div class="ca" id="age-chip">🌱 ทุเรียน</div><div id="sync-status" style="font-size:.65rem;color:var(--txt3);white-space:nowrap"></div><div class="cd" id="dchip"></div></div>
   </div>
@@ -365,6 +376,7 @@ thead th{font-size:.7rem;letter-spacing:.02em;text-transform:none;}
 <!-- DASH -->
 <div class="pg on" id="pg-dash">
   <div id="today"></div>
+  <div id="inst"></div>
   <div class="card">
     <div class="ch"><div class="chi">⚠️</div><h3>ต้องระวังเดือนนี้ · ทุเรียน</h3></div>
     <div class="cb" id="risk-c"></div>
@@ -398,6 +410,7 @@ thead th{font-size:.7rem;letter-spacing:.02em;text-transform:none;}
 
 <!-- MENU -->
 <div class="pg" id="pg-menu">
+  <div id="inst-menu"></div>
   <div class="sl-r">เมนูทั้งหมด</div>
   <div class="tiles" id="tiles-menu"></div>
 </div>
@@ -1690,11 +1703,90 @@ window.onload=()=>{
   document.getElementById('dchip').textContent=new Date().toLocaleDateString('th-TH',{weekday:'short',year:'numeric',month:'long',day:'numeric'});
   document.getElementById('i-date').value=todayISO();
   initWater();renderRoad();renderCal();renderDisLists();
-  showAdv();renderTiles();droneCalc();
+  showAdv();renderTiles();droneCalc();renderInstall();
   renderDash();renderLog(); // render ด้วย RECS ก่อน
   window._ready=true;
   setupFirebase();           // จากนั้น Firebase จะ override เมื่อโหลดเสร็จ
+  try{const q=new URLSearchParams(location.search).get('go');if(q&&document.getElementById('pg-'+q))go(q);}catch(e){}
 };
+
+// ── ติดตั้งเป็นแอป (PWA) ──
+let instPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instPrompt=e;renderInstall();});
+window.addEventListener('appinstalled',()=>{instPrompt=null;toast('✓ ติดตั้งแอปแล้ว ดูไอคอนบนหน้าจอหลัก');renderInstall();});
+function envInfo(){
+  const ua=navigator.userAgent||'';
+  let standalone=false;
+  try{standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;}catch(e){}
+  const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const android=/Android/i.test(ua);
+  const line=/\bLine\//i.test(ua);
+  const fb=/FBAN|FBAV|FB_IAB|FBIOS|Messenger/i.test(ua);
+  const inapp=line||fb||/Instagram|TikTok|musical_ly|; wv\)/i.test(ua);
+  const iosOther=ios&&/CriOS|FxiOS|EdgiOS/i.test(ua);
+  return{standalone,ios,android,line,fb,inapp,iosOther,mobile:ios||android};
+}
+function appUrl(){return location.origin+location.pathname;}
+function copyLink(){
+  const u=appUrl();
+  const ok=()=>toast('✓ คัดลอกลิงก์แล้ว · วางในช่องที่อยู่ของ '+(envInfo().ios?'Safari':'Chrome'));
+  try{navigator.clipboard.writeText(u).then(ok,()=>prompt('คัดลอกลิงก์นี้',u));}catch(e){prompt('คัดลอกลิงก์นี้',u);}
+}
+function doInstall(){
+  if(!instPrompt){go('menu');return;}
+  instPrompt.prompt();
+  instPrompt.userChoice.then(c=>{if(c&&c.outcome==='accepted')toast('✓ กำลังติดตั้ง…');instPrompt=null;renderInstall();}).catch(()=>{});
+}
+function hideInst(){try{localStorage.setItem('suandurian_inst_hide','1');}catch(e){}renderInstall();}
+function installGuide(v){
+  const shareIco='<span class="kbd">⬆︎</span>';
+  if(v.inapp){
+    const app=v.line?'LINE':(v.fb?'Facebook':'แอปนี้');
+    return`<div class="w-warn" style="margin-top:0">ตอนนี้เปิดอยู่ในเบราว์เซอร์ของ <b>${app}</b> — ติดตั้งเป็นแอปจากตรงนี้ไม่ได้ และข้อมูลที่ตั้งไว้ในเครื่องอาจหาย ต้องเปิดใน <b>${v.ios?'Safari':'Chrome'}</b> ก่อน</div>
+      <div class="ist">
+        ${v.line?`<div>แตะปุ่ม <b>เปิดใน${v.ios?' Safari':'เบราว์เซอร์'}</b> ด้านล่าง</div>`:`<div>แตะ <span class="kbd">···</span> มุมขวาบน แล้วเลือก <b>เปิดในเบราว์เซอร์</b> / <b>เปิดใน ${v.ios?'Safari':'Chrome'}</b></div>`}
+        <div>ถ้าไม่มีเมนูนั้น แตะ <b>คัดลอกลิงก์</b> แล้วไปวางในช่องที่อยู่ของ ${v.ios?'Safari':'Chrome'}</div>
+        <div>เมื่อเปิดใน ${v.ios?'Safari':'Chrome'} แล้ว กลับมาหน้า ☰ เมนู จะมีขั้นตอนติดตั้งต่อ</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+        ${v.line?`<a class="btn btn-p" href="${appUrl()}?openExternalBrowser=1" style="text-decoration:none">🧭 เปิดใน${v.ios?' Safari':'เบราว์เซอร์'}</a>`:''}
+        <button class="btn btn-g" onclick="copyLink()">🔗 คัดลอกลิงก์</button>
+      </div>`;
+  }
+  if(v.ios){
+    return`<div class="ist">
+        <div>${v.iosOther?'แนะนำให้เปิดลิงก์นี้ใน <b>Safari</b> (ติดตั้งได้แน่นอนที่สุด) หรือ':'ใน <b>Safari</b>'} แตะปุ่มแชร์ ${shareIco} ${v.iosOther?'ในแถบเครื่องมือ':'ที่แถบด้านล่าง (หรือแตะ <span class="kbd">···</span> ก่อน แล้วเลือก แชร์)'}</div>
+        <div>เลื่อนลงหา <b>เพิ่มไปยังหน้าจอโฮม</b> <span class="kbd">＋</span></div>
+        <div>เปิดสวิตช์ <b>เปิดเป็นเว็บแอป</b> (ถ้ามี) แล้วแตะ <b>เพิ่ม</b> มุมขวาบน</div>
+        <div>ไอคอนรูป<b>ทุเรียน</b> ชื่อ <b>สวนทุเรียน</b> จะอยู่บนหน้าจอโฮม เปิดแล้วเต็มจอเหมือนแอปทั่วไป</div>
+      </div>`;
+  }
+  if(v.android){
+    return instPrompt
+      ?`<p style="font-size:.84rem;color:var(--txt2);margin-bottom:10px">แตะปุ่มด้านล่าง แล้วกด <b>ติดตั้ง</b> — ไอคอนจะอยู่ในหน้าจอหลักและลิ้นชักแอป</p><button class="btn btn-p" onclick="doInstall()">📲 ติดตั้งแอปสวนทุเรียน</button>`
+      :`<div class="ist">
+          <div>เปิดลิงก์นี้ใน <b>Chrome</b></div>
+          <div>แตะ <span class="kbd">⋮</span> มุมขวาบน</div>
+          <div>เลือก <b>ติดตั้งแอป</b> หรือ <b>เพิ่มลงในหน้าจอหลัก</b> แล้วกด <b>ติดตั้ง</b></div>
+        </div>`;
+  }
+  return instPrompt
+    ?`<button class="btn btn-p" onclick="doInstall()">💻 ติดตั้งบนคอมพิวเตอร์</button>`
+    :`<p style="font-size:.84rem;color:var(--txt2)">บนคอมพิวเตอร์: เปิดใน Chrome หรือ Edge แล้วกดไอคอนติดตั้ง ⊕ ท้ายช่องที่อยู่ · บนมือถือ: เปิดลิงก์เดียวกันนี้แล้วกลับมาที่หน้านี้</p>`;
+}
+function renderInstall(){
+  const v=envInfo(),d=document.getElementById('inst'),m=document.getElementById('inst-menu');
+  if(!d||!m)return;
+  let hide=false;try{hide=localStorage.getItem('suandurian_inst_hide')==='1';}catch(e){}
+  if(v.standalone){
+    d.innerHTML='';
+    m.innerHTML=`<div class="inst-b"><i>✅</i><div><b>เปิดเป็นแอปอยู่แล้ว</b><small>บันทึกปุ๋ย/ยาซิงก์ขึ้นคลาวด์ เปิดจากมือถือหรือคอมเครื่องไหนก็เห็นข้อมูลเดียวกัน</small></div></div>`;
+    return;
+  }
+  d.innerHTML=hide?'':`<div class="inst-b"><i>📲</i><div style="flex:1"><b>ติดตั้งเป็นแอปบนมือถือ</b><small>${v.inapp?'ตอนนี้เปิดในแอป '+(v.line?'LINE':'Facebook')+' ต้องเปิดใน '+(v.ios?'Safari':'Chrome')+' ก่อน':'เปิดจากไอคอนได้เลย เต็มจอ ไม่ต้องพิมพ์ลิงก์'}</small></div><button class="btn btn-p" onclick="${v.android&&instPrompt?'doInstall()':"go('menu')"}">${v.android&&instPrompt?'ติดตั้ง':'วิธีติดตั้ง'}</button><button class="inst-x" onclick="hideInst()" aria-label="ซ่อน">×</button></div>`;
+  m.innerHTML=`<div class="card"><div class="ch"><div class="chi">📲</div><h3>ติดตั้งเป็นแอป · ${v.ios?'iPhone / iPad':(v.android?'Android':'มือถือ')}</h3></div><div class="cb">${installGuide(v)}
+    <div class="hint" style="margin:12px 0 0">ใช้ได้ทั้ง iPhone และ Android ไม่ต้องโหลดจาก App Store / Play Store · บันทึกปุ๋ย/ยาซิงก์ผ่านคลาวด์ ติดตั้งแล้วข้อมูลขึ้นครบ${v.ios?' · ค่าที่ตั้งในหน้าระบบน้ำ (ชนิดหัว อัตราไหล) เก็บแยกในแต่ละเครื่อง ต้องตั้งใหม่ในแอปครั้งแรก':''}</div></div></div>`;
+}
 
 function todayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function go(id){

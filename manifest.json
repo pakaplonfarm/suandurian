@@ -1,0 +1,79 @@
+{
+  "name": "สวนทุเรียน · ระบบดูแลสวน",
+  "short_name": "สวนทุเรียน",
+  "description": "บันทึกการใส่ปุ๋ย ใส่ยา คำนวณน้ำ และคำแนะนำรายเดือน · สวนทุเรียน บ้านคำชะอี จ.มุกดาหาร",
+  "start_url": "/suandurian/",
+  "scope": "/suandurian/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f3f6f2",
+  "theme_color": "#1a7c3e",
+  "lang": "th",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": [
+    "agriculture",
+    "productivity"
+  ],
+  "screenshots": [],
+  "id": "/suandurian/",
+  "shortcuts": [
+    {
+      "name": "บันทึกปุ๋ย / ยา",
+      "short_name": "บันทึก",
+      "url": "/suandurian/?go=log",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "คำนวณการให้น้ำ",
+      "short_name": "ให้น้ำ",
+      "url": "/suandurian/?go=water",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "โรค & แมลง",
+      "short_name": "โรค·แมลง",
+      "url": "/suandurian/?go=dis",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}
